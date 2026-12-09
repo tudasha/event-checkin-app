@@ -37,7 +37,13 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        // 3. SECURE EVERYTHING ELSE under /api/
+        // 3. Cookie-consent log from the public website (anonymous visitors, strictly validated
+        // body — see ConsentLogRequest). Only POST; reading the log (GET) stays admin-only.
+        if (uri.equals("/api/consent") && "POST".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+
+        // 4. SECURE EVERYTHING ELSE under /api/
         if (uri.startsWith("/api/")) {
             String sentToken = request.getHeader("x-admin-token");
             if (sentToken == null || !constantTimeEquals(sentToken, adminToken)) {

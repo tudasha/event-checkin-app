@@ -77,6 +77,12 @@
 			<artifactId>stripe-java</artifactId>
 			<version>24.2.0</version>
 		</dependency>
+		<!-- Ticket QR codes rendered locally (was api.qrserver.com) -->
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>core</artifactId>
+			<version>3.5.4</version>
+		</dependency>
 	</dependencies>
 
 	<build>

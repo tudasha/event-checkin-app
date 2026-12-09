@@ -15,7 +15,10 @@ whole OML workspace; the public website (which calls this API) is in `~/OML/APP/
 
 ## Backend API (`backend/src/main/java/com/event/backend/`)
 - Public: `GET /api/attendees/ping`, `POST /api/attendees` (register; generates `qrToken`, emails a
-  QR ticket via `EmailService`), `POST /api/stripe/webhook` (Stripe signature-verified;
+  QR ticket via `EmailService`; the QR PNG is rendered locally with ZXing in `QrCodeGenerator`),
+  `POST /api/consent` (website cookie-consent log, `ConsentController`; strictly validated, no IP
+  stored; `GET /api/consent/{consentId}` is admin-only; `ConsentRetentionJob` deletes rows > 3 years),
+  `POST /api/stripe/webhook` (Stripe signature-verified;
   `checkout.session.completed` → `hasPaid = true`, matched by `client_reference_id`).
 - Admin (header `x-admin-token`, enforced by `AdminAuthInterceptor`): list, `scan/{qrToken}`
   (check-in, 409 if already scanned), edit, mark paid, delete one, delete all.
@@ -53,3 +56,7 @@ cache → `@capacitor/share` opens the share sheet; in a browser it downloads.
    (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Data lives on the server, nothing is lost.
    Possible improvement: a fixed signing key stored as a GitHub secret.
 4. Crashes: `adb logcat -b crash -d | tail -60`.
+
+## Tests
+`backend/` tests need a Postgres: e.g. `docker run -d --rm --name oml-test-db -e POSTGRES_USER=eventuser -e POSTGRES_PASSWORD=eventpassword -e POSTGRES_DB=eventdb -p 5440:5432 postgres:15-alpine`, then
+`SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5440/eventdb SPRING_DATASOURCE_USERNAME=eventuser SPRING_DATASOURCE_PASSWORD=eventpassword SPRING_MAIL_USERNAME=x SPRING_MAIL_PASSWORD=x ADMIN_TOKEN=test ./mvnw test`.

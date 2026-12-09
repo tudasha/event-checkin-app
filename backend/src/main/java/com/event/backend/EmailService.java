@@ -3,7 +3,6 @@ package com.event.backend;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.InternetAddress;
-import java.net.URL;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -48,8 +47,8 @@ public class EmailService {
                 // Ticket Email
                 helper.setSubject("Biletul tău OML este aici!");
                 
-                String qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" + attendee.getQrToken();
-                byte[] qrBytes = new URL(qrUrl).openStream().readAllBytes();
+                // Generated locally — the ticket token never leaves our server (was api.qrserver.com).
+                byte[] qrBytes = QrCodeGenerator.png(attendee.getQrToken(), 250);
                 ByteArrayResource qrImage = new ByteArrayResource(qrBytes);
                 
                 String htmlMsg = """
