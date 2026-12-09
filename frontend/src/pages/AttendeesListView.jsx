@@ -9,6 +9,7 @@ function AttendeesListView() {
   
   const [editingUserId, setEditingUserId] = useState(null);
   const [editFormData, setEditFormData] = useState({ fullName: '', age: '' });
+  const [exporting, setExporting] = useState(false);
 
   const fetchAttendees = async () => {
     try {
@@ -78,6 +79,27 @@ function AttendeesListView() {
     }
   };
 
+  const handleExportPdf = async () => {
+    if (attendees.length === 0) {
+      alert('No attendees to export.');
+      return;
+    }
+    setExporting(true);
+    try {
+      // Loaded on demand so the PDF library doesn't slow down app start.
+      const { exportAttendeesPdf } = await import('../lib/exportAttendeesPdf');
+      await exportAttendeesPdf(attendees);
+    } catch (err) {
+      // Closing the Android share sheet without choosing an app is not an error.
+      if (!/cancel/i.test(err?.message || '')) {
+        console.error(err);
+        alert('Failed to export PDF.');
+      }
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const getRowStyle = (user) => {
     const hasAllergy = user.dietaryRestrictions && user.dietaryRestrictions.trim().toLowerCase() !== 'none' && user.dietaryRestrictions.trim() !== '';
     if (hasAllergy) {
@@ -103,9 +125,19 @@ function AttendeesListView() {
           <div>
             <strong>Registered:</strong> {attendees.length} | <strong>Checked-in:</strong> {attendees.filter(a => a.hasCheckedIn).length}
           </div>
-          <button className="neu-button" style={{ width: 'auto', padding: '6px 12px', margin: 0, background: '#ff4444', color: 'white' }} onClick={handleDeleteAll}>
-            Delete All
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              className="neu-button"
+              style={{ width: 'auto', padding: '6px 12px', margin: 0, background: 'var(--primary)', color: 'var(--text-dark)', fontWeight: 'bold' }}
+              onClick={handleExportPdf}
+              disabled={loading || exporting}
+            >
+              {exporting ? 'Exporting…' : '📄 Export PDF'}
+            </button>
+            <button className="neu-button" style={{ width: 'auto', padding: '6px 12px', margin: 0, background: '#ff4444', color: 'white' }} onClick={handleDeleteAll}>
+              Delete All
+            </button>
+          </div>
         </div>
         {loading ? (
             <p style={{textAlign: 'center'}}>Loading...</p>
