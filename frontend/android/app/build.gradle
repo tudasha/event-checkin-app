@@ -42,11 +42,17 @@ dependencies {
     implementation project(':capacitor-cordova-android-plugins')
 }
 
+// All Kotlin stdlib artifacts are forced to ONE version to avoid "Duplicate class
+// kotlin.collections.jdk8.*" (old jdk7/jdk8 artifacts vs. the merged stdlib).
+// It must be >= the Kotlin version the Capacitor plugins are compiled with: @capacitor/filesystem 8
+// uses Kotlin 2.2 — with 1.8.22 forced here the app crashed on export
+// (NoClassDefFoundError: kotlin/coroutines/jvm/internal/SpillingKt).
+def kotlinStdlibVersion = '2.2.20'
 configurations.all {
     resolutionStrategy {
-        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+        force "org.jetbrains.kotlin:kotlin-stdlib:$kotlinStdlibVersion"
+        force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlinStdlibVersion"
+        force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinStdlibVersion"
     }
 }
 
